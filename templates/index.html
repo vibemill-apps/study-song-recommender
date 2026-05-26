@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyVibe – Playlist Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+        header p {
+            color: #aaa;
+            font-size: 1.1rem;
+            margin-top: 0.4rem;
+        }
+        .form-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #a0a0c0;
+            margin-bottom: 0.5rem;
+        }
+        .form-group select, .form-group input[type="range"] {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 0.7rem 1rem;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .form-group select:focus {
+            border-color: #a18cd1;
+            box-shadow: 0 0 0 2px rgba(161, 140, 209, 0.3);
+        }
+        .form-group input[type="range"] {
+            padding: 0;
+            accent-color: #a18cd1;
+        }
+        .range-value {
+            margin-top: 0.3rem;
+            font-size: 0.9rem;
+            color: #c0c0e0;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+            border: none;
+            border-radius: 40px;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin-top: 1rem;
+            width: 100%;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(161, 140, 209, 0.4);
+        }
+        .results-section {
+            margin-top: 2rem;
+        }
+        .results-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #d0d0f0;
+        }
+        .card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(161, 140, 209, 0.3);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .card-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #f0f0ff;
+        }
+        .card-header .artist {
+            color: #b0b0d0;
+            font-size: 0.9rem;
+        }
+        .score-badge {
+            background: rgba(161, 140, 209, 0.3);
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #c0b0ff;
+            font-weight: 500;
+        }
+        .card-explanation {
+            margin-top: 0.8rem;
+            color: #ccc;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .card-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.8rem;
+        }
+        .btn-thumb {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            padding: 0.4rem 1rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.15s;
+            color: #ccc;
+        }
+        .btn-thumb:hover {
+            background: rgba(161, 140, 209, 0.3);
+        }
+        .btn-thumb.liked {
+            border-color: #6fcf97;
+            color: #6fcf97;
+        }
+        .btn-thumb.disliked {
+            border-color: #eb5757;
+            color: #eb5757;
+        }
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #888;
+        }
+        .tag {
+            display: inline-block;
+            background: rgba(161, 140, 209, 0.15);
+            padding: 0.15rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            margin-right: 0.3rem;
+            color: #b0a0d0;
+        }
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>StudyVibe</h1>
+        <p>Tell us your study mood &mdash; we&rsquo;ll find the perfect tracks to keep you in the zone.</p>
+    </header>
+
+    <div class="form-card">
+        <form method="POST" action="/">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="mood">Mood</label>
+                    <select name="mood" id="mood">
+                        <option value="">Any mood</option>
+                        {% for m in moods %}
+                        <option value="{{ m }}" {% if user_input.get('mood') == m %}selected{% endif %}>{{ m | capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <select name="genre" id="genre">
+                        <option value="">Any genre</option>
+                        {% for g in genres %}
+                        <option value="{{ g }}" {% if user_input.get('genre') == g %}selected{% endif %}>{{ g | capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="energy">Energy level</label>
+                    <input type="range" name="energy" id="energy" min="1" max="10" value="{{ user_input.get('energy', 5) }}" oninput="document.getElementById('energy-val').textContent = this.value">
+                    <span class="range-value" id="energy-val">{{ user_input.get('energy', 5) }}</span>
+                </div>
+                <div class="form-group">
+                    <label for="focus_style">Study activity</label>
+                    <select name="focus_style" id="focus_style">
+                        <option value="">Any</option>
+                        {% for fs in focus_styles %}
+                        <option value="{{ fs }}" {% if user_input.get('focus_style') == fs %}selected{% endif %}>{{ fs | capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn-submit">✨ Recommend tracks</button>
+        </form>
+    </div>
+
+    <div class="results-section">
+        {% if recommendations %}
+        <h2>Your study playlist</h2>
+        {% for rec in recommendations %}
+        <div class="card" data-item-id="{{ rec.id }}">
+            <div class="card-header">
+                <div>
+                    <h3>{{ rec.title }}</h3>
+                    <span class="artist">{{ rec.artist }}</span>
+                </div>
+                <span class="score-badge">Match {{ rec.score }}</span>
+            </div>
+            <div class="card-explanation">
+                {{ rec.explanation | safe }}
+            </div>
+            <div class="tags">
+                {% for tag in rec.tags %}
+                <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            <div class="card-actions">
+                <button class="btn-thumb" data-action="like" data-item-id="{{ rec.id }}">👍 Like</button>
+                <button class="btn-thumb" data-action="dislike" data-item-id="{{ rec.id }}">👎 Not for me</button>
+            </div>
+        </div>
+        {% endfor %}
+        {% elif user_input %}
+        <div class="no-results">
+            <p>No strong matches found. Try adjusting your mood or genre.</p>
+        </div>
+        {% else %}
+        <div class="no-results">
+            <p>Select your vibe and hit Recommend to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.btn-thumb').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const itemId = this.dataset.itemId;
+            const liked = this.dataset.action === 'like' ? 1 : 0;
+            try {
+                const resp = await fetch('/feedback', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({item_id: parseInt(itemId), liked: liked})
+                });
+                const data = await resp.json();
+                if (data.status === 'ok') {
+                    // Visual feedback
+                    const card = this.closest('.card');
+                    card.querySelectorAll('.btn-thumb').forEach(b => b.classList.remove('liked', 'disliked'));
+                    if (liked) {
+                        this.classList.add('liked');
+                    } else {
+                        this.classList.add('disliked');
+                    }
+                }
+            } catch (err) {
+                console.error('Feedback error', err);
+            }
+        });
+    });
+</script>
+</body>
+</html>
